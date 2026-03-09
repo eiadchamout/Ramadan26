@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Last 10 Nights — For Lina 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dim: #8a6f2e;
+    --night: #06091a;
+    --deep: #0b1030;
+    --mid: #131940;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(201,168,76,0.2);
+    --text: #e8dfc8;
+    --muted: rgba(232,223,200,0.5);
+    --qadr: #9b6fcc;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--night);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS ── */
+  #stars-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── GRADIENT OVERLAY ── */
+  .sky {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 70% 10%, rgba(60,40,100,0.35) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(10,30,80,0.4) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ── */
+  .app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ── HEADER ── */
+  header { text-align: center; padding: 48px 0 36px; }
+
+  .crescent {
+    display: inline-block;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    box-shadow: inset -14px -6px 0 0 var(--gold);
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 18px rgba(201,168,76,0.5));
+    animation: moonGlow 4s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { filter: drop-shadow(0 0 12px rgba(201,168,76,0.4)); }
+    to   { filter: drop-shadow(0 0 28px rgba(201,168,76,0.75)); }
+  }
+
+  .arabic-title {
+    font-family: 'Amiri', serif;
+    font-size: 2rem;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    direction: rtl;
+  }
+  .sub-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 10px;
+  }
+  .personal-note {
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height: 1.7;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 28px 0;
+  }
+  .divider-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+  .divider-gem {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    opacity: 0.7;
+  }
+
+  /* ── NIGHT INDICATOR ── */
+  .night-header {
+    text-align: center; margin-bottom: 28px;
+  }
+  .night-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--mid), #1a2050);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 10px 28px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .night-badge.qadr {
+    border-color: rgba(155,111,204,0.5);
+    color: #c9a0f8;
+    background: linear-gradient(135deg, #1a1040, #261550);
+  }
+  .night-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .night-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    font-style: italic;
+  }
+
+  /* ── NIGHT DOTS NAV ── */
+  .nights-nav {
+    display: flex; gap: 8px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .night-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .night-dot:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .night-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--night);
+    font-weight: 600;
+    box-shadow: 0 0 16px rgba(201,168,76,0.5);
+  }
+  .night-dot.done {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--gold-dim);
+    color: var(--gold-dim);
+  }
+  .night-dot.qadr-dot {
+    border-color: rgba(155,111,204,0.5);
+  }
+  .night-dot.qadr-dot.active {
+    background: var(--qadr);
+    border-color: var(--qadr);
+    box-shadow: 0 0 16px rgba(155,111,204,0.6);
+  }
+
+  /* ── INSPIRATION CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(6px);
+  }
+  .card-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--gold-dim), transparent);
+  }
+  .ayah {
+    font-family: 'Amiri', serif;
+    font-size: 1.55rem;
+    color: var(--gold-light);
+    direction: rtl;
+    text-align: right;
+    line-height: 2;
+    margin-bottom: 14px;
+  }
+  .translation {
+    font-style: italic;
+    font-size: 1.08rem;
+    color: var(--text);
+    line-height: 1.75;
+    margin-bottom: 8px;
+  }
+  .source {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── TRACKER ── */
+  .tracker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 420px) {
+    .tracker-grid { grid-template-columns: 1fr; }
+  }
+
+  .tracker-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .tracker-item::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tracker-item:hover::before { opacity: 1; }
+  .tracker-item.checked {
+    border-color: rgba(201,168,76,0.5);
+    background: rgba(201,168,76,0.08);
+  }
+  .tracker-item.checked::before { opacity: 1; }
+
+  .tracker-icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .tracker-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .tracker-status {
+    font-size: 0.88rem;
+    color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .check-circle {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold-dim);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 0.7rem;
+  }
+  .tracker-item.checked .check-circle {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--night);
+  }
+
+  /* ── COUNTER ── */
+  .counter-row {
+    display: flex; align-items: center; gap: 0; justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .counter-info { flex: 1; }
+  .counter-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .counter-val {
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--gold-light);
+  }
+  .counter-btns { display: flex; gap: 8px; }
+  .cnt-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--gold);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cnt-btn:hover { background: rgba(201,168,76,0.15); border-color: var(--gold); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-top: 20px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 4px; background: rgba(255,255,255,0.07);
+    border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── DUA CARD ── */
+  .dua-box {
+    background: linear-gradient(135deg, rgba(155,111,204,0.1), rgba(60,30,100,0.08));
+    border: 1px solid rgba(155,111,204,0.25);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .dua-arabic {
+    font-family: 'Amiri', serif;
+    font-size: 1.5rem;
+    color: #d4b8f8;
+    direction: rtl;
+    line-height: 2;
+    margin-bottom: 10px;
+  }
+  .dua-trans {
+    font-style: italic;
+    color: rgba(212,184,248,0.75);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div class="sky"></div>
+
+<div class="app">
+  <header>
+    <div class="crescent"></div>
+    <div class="arabic-title">العشر الأواخر</div>
+    <div class="sub-title">The Last Ten Nights of Ramadan</div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    <p class="personal-note">For Lina — may these nights bring you peace,<br>closeness to Allah, and answered prayers. 🤍</p>
+  </header>
+
+  <!-- Night Selector -->
+  <div class="night-header">
+    <div id="night-badge" class="night-badge">Tonight</div>
+    <div id="night-number" class="night-number">—</div>
+    <div id="night-label" class="night-label">Loading…</div>
+  </div>
+
+  <div class="nights-nav" id="nights-nav"></div>
+
+  <!-- Inspiration -->
+  <div class="card" id="inspiration-card">
+    <div class="card-label">✦ Tonight's Verse</div>
+    <div class="ayah" id="ayah-ar"></div>
+    <div class="translation" id="ayah-tr"></div>
+    <div class="source" id="ayah-src"></div>
+  </div>
+
+  <!-- Laylatul Qadr dua — shown on odd nights -->
+  <div class="dua-box" id="dua-box" style="display:none">
+    <div class="card-label" style="justify-content:center;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.3em;color:rgba(155,111,204,.7);margin-bottom:14px;">✦ Dua for Laylatul Qadr ✦</div>
+    <div class="dua-arabic">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+    <div class="dua-trans">"O Allah, You are forgiving and love forgiveness, so forgive me."<br><span style="font-size:.8rem;opacity:.6">— Tirmidhi (narrated by Aisha ؓ)</span></div>
+  </div>
+
+  <!-- Worship Tracker -->
+  <div class="card">
+    <div class="card-label">✦ Your Night's Worship</div>
+    <div class="tracker-grid" id="tracker-grid"></div>
+
+    <!-- Quran pages counter -->
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-name">📖 Quran Pages Read</div>
+        <div class="counter-val" id="quran-val">0</div>
+      </div>
+      <div class="counter-btns">
+        <button class="cnt-btn" onclick="changeCounter(-1)">−</button>
+        <button class="cnt-btn" onclick="changeCounter(1)">+</button>
+      </div>
+    </div>
+
+    <!-- Dhikr counter -->
+    <div class="counter-row">
+      <div class="counter-info">
+        <div class="counter-name">📿 Dhikr Count</div>
+        <div class="counter-val" id="dhikr-val">0</div>
+      </div>
+      <div class="counter-btns">
+        <button class="cnt-btn" onclick="changeDhikr(-1)">−</button>
+        <button class="cnt-btn" onclick="changeDhikr(33)">+33</button>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Tonight's progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STARS ──
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function initStars() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({length: 180}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.4 + 0.3,
+    alpha: Math.random(),
+    speed: Math.random() * 0.008 + 0.002,
+    phase: Math.random() * Math.PI * 2
+  }));
+}
+
+function animateStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.phase += s.speed;
+    const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(240, 230, 195, ${a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateStars);
+}
+
+initStars();
+requestAnimationFrame(animateStars);
+window.addEventListener('resize', initStars);
+
+// ── DATA ──
+const NIGHTS = {
+  21: {
+    ar: "إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ",
+    tr: "Indeed, We sent it [the Quran] down during the Night of Decree.",
+    src: "Surah Al-Qadr 97:1",
+    odd: true
+  },
+  22: {
+    ar: "وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ",
+    tr: "And in the hours before dawn, they would ask for forgiveness.",
+    src: "Surah Adh-Dhariyat 51:18",
+    odd: false
+  },
+  23: {
+    ar: "مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+    tr: "Whoever stands in prayer on Laylatul Qadr out of faith and seeking reward, his previous sins will be forgiven.",
+    src: "Sahih al-Bukhari",
+    odd: true
+  },
+  24: {
+    ar: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ",
+    tr: "And when My servants ask you about Me — indeed I am near. I respond to the call of the one who calls, when he calls upon Me.",
+    src: "Surah Al-Baqarah 2:186",
+    odd: false
+  },
+  25: {
+    ar: "لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",
+    tr: "The Night of Decree is better than a thousand months.",
+    src: "Surah Al-Qadr 97:3",
+    odd: true
+  },
+  26: {
+    ar: "وَاذْكُر رَّبَّكَ فِي نَفْسِكَ تَضَرُّعًا وَخِيفَةً وَدُونَ الْجَهْرِ مِنَ الْقَوْلِ",
+    tr: "And remember your Lord within yourself in humility and awe, without announcing it aloud, in the mornings and evenings.",
+    src: "Surah Al-A'raf 7:205",
+    odd: false
+  },
+  27: {
+    ar: "تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ",
+    tr: "The angels and the Spirit descend therein by permission of their Lord for every matter.",
+    src: "Surah Al-Qadr 97:4 — Seek it tonight 🤍",
+    odd: true
+  },
+  28: {
+    ar: "إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ وَيُحِبُّ الْمُتَطَهِّرِينَ",
+    tr: "Indeed, Allah loves those who are constantly repentant and loves those who purify themselves.",
+    src: "Surah Al-Baqarah 2:222",
+    odd: false
+  },
+  29: {
+    ar: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
+    tr: "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+    src: "Surah Al-Baqarah 2:152",
+    odd: true
+  },
+  30: {
+    ar: "سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ",
+    tr: "Peace it is until the emergence of dawn.",
+    src: "Surah Al-Qadr 97:5",
+    odd: false
+  }
+};
+
+const PRAYERS = [
+  { id: 'fajr',    icon: '🌅', label: 'Fajr' },
+  { id: 'dhuhr',   icon: '☀️', label: 'Dhuhr' },
+  { id: 'asr',     icon: '🌤️', label: 'Asr' },
+  { id: 'maghrib', icon: '🌇', label: 'Maghrib' },
+  { id: 'isha',    icon: '🌙', label: 'Isha' },
+  { id: 'tarawih', icon: '🕌', label: 'Tarawih' }
+];
+
+// ── STATE ──
+// Ramadan 2026 started ~Feb 18, 2026
+const RAMADAN_START = new Date('2026-02-18T00:00:00');
+
+function getCurrentNight() {
+  const now = new Date();
+  // Islamic night begins at maghrib ~sunset; simplify: if after 6pm, it's the next Hijri night
+  const hour = now.getHours();
+  let dayOffset = Math.floor((now - RAMADAN_START) / 86400000);
+  if (hour >= 18) dayOffset += 1; // night has begun
+  const nightNum = dayOffset + 1; // night 1 = first night of Ramadan
+  return Math.min(Math.max(nightNum, 21), 30);
+}
+
+let activeNight = getCurrentNight();
+let stateByNight = {};
+
+function getState(n) {
+  if (!stateByNight[n]) stateByNight[n] = { prayers: {}, quran: 0, dhikr: 0 };
+  return stateByNight[n];
+}
+
+// ── BUILD UI ──
+function buildNav() {
+  const nav = document.getElementById('nights-nav');
+  nav.innerHTML = '';
+  for (let n = 21; n <= 30; n++) {
+    const dot = document.createElement('div');
+    dot.className = 'night-dot' + (n === activeNight ? ' active' : '') + ([21,23,25,27,29].includes(n) ? ' qadr-dot' : '');
+    const s = getState(n);
+    const done = PRAYERS.every(p => s.prayers[p.id]);
+    if (done && n !== activeNight) dot.classList.add('done');
+    dot.textContent = n;
+    dot.onclick = () => { activeNight = n; render(); };
+    nav.appendChild(dot);
+  }
+}
+
+function buildHeader() {
+  const n = activeNight;
+  const isTonight = n === getCurrentNight();
+  const isOdd = [21,23,25,27,29].includes(n);
+  const badge = document.getElementById('night-badge');
+  badge.textContent = isTonight ? 'Tonight' : `Night ${n}`;
+  badge.className = 'night-badge' + (isOdd ? ' qadr' : '');
+  document.getElementById('night-number').textContent = `Night ${n}`;
+  document.getElementById('night-label').textContent = isOdd
+    ? '✦ Seek Laylatul Qadr tonight ✦'
+    : n === 27 ? '✦ The most blessed night — keep vigil ✦'
+    : 'Keep your worship strong';
+  // dua box
+  document.getElementById('dua-box').style.display = isOdd ? '' : 'none';
+}
+
+function buildInspiration() {
+  const d = NIGHTS[activeNight];
+  document.getElementById('ayah-ar').textContent = d.ar;
+  document.getElementById('ayah-tr').textContent = d.tr;
+  document.getElementById('ayah-src').textContent = '— ' + d.src;
+}
+
+function buildTracker() {
+  const s = getState(activeNight);
+  const grid = document.getElementById('tracker-grid');
+  grid.innerHTML = '';
+  PRAYERS.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'tracker-item' + (s.prayers[p.id] ? ' checked' : '');
+    el.innerHTML = `
+      <div class="tracker-icon">${p.icon}</div>
+      <div class="tracker-name">${p.label}</div>
+      <div class="tracker-status">
+        <div class="check-circle">${s.prayers[p.id] ? '✓' : ''}</div>
+        <span>${s.prayers[p.id] ? 'Completed ✦' : 'Tap to mark'}</span>
+      </div>`;
+    el.onclick = () => {
+      s.prayers[p.id] = !s.prayers[p.id];
+      render();
+    };
+    grid.appendChild(el);
+  });
+  document.getElementById('quran-val').textContent = s.quran;
+  document.getElementById('dhikr-val').textContent = s.dhikr;
+  updateProgress();
+}
+
+function updateProgress() {
+  const s = getState(activeNight);
+  const prayersDone = PRAYERS.filter(p => s.prayers[p.id]).length;
+  const pPrayers = prayersDone / PRAYERS.length * 60;
+  const pQuran = Math.min(s.quran / 20, 1) * 25;
+  const pDhikr = Math.min(s.dhikr / 99, 1) * 15;
+  const total = Math.round(pPrayers + pQuran + pDhikr);
+  document.getElementById('progress-pct').textContent = total + '%';
+  document.getElementById('progress-fill').style.width = total + '%';
+}
+
+function render() {
+  buildNav();
+  buildHeader();
+  buildInspiration();
+  buildTracker();
+}
+
+window.changeCounter = (d) => {
+  const s = getState(activeNight);
+  s.quran = Math.max(0, s.quran + d);
+  document.getElementById('quran-val').textContent = s.quran;
+  updateProgress();
+};
+window.changeDhikr = (d) => {
+  const s = getState(activeNight);
+  s.dhikr = Math.max(0, s.dhikr + d);
+  document.getElementById('dhikr-val').textContent = s.dhikr;
+  updateProgress();
+};
+
+render();
+</script>
+</body>
+</html>
